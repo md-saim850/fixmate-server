@@ -87,8 +87,6 @@ router.get("/services", verifyToken, verifyAdmin, async (req, res) => {
       .sort({ createdAt: -1 })
       .toArray();
 
-    console.log(approvalStatus);
-
     res.status(200).json({
       success: true,
       totalServices: services.length,
