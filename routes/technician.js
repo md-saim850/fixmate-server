@@ -35,18 +35,15 @@ router.get("/status", verifyToken, verifyTechnician, async (req, res) => {
       });
     }
 
-    // Total services created by technician
     const totalServices = await servicesCollection.countDocuments({
       "technician.id": technicianId,
     });
 
-    // Approved services
     const approvalServices = await servicesCollection.countDocuments({
       "technician.id": technicianId,
       approvalStatus: "approved",
     });
 
-    // Pending requests
     const pendingRequests = await servicesCollection.countDocuments({
       "technician.id": technicianId,
       approvalStatus: "pending",

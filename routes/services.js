@@ -87,7 +87,6 @@ router.post("/", verifyToken, verifyTechnician, async (req, res) => {
       image,
     } = req.body;
 
-    // Validate required fields
     if (!title || !category || !description || basePrice === undefined || !estimatedDuration || !serviceMode) {
       return res.status(400).json({
         success: false,
@@ -95,7 +94,6 @@ router.post("/", verifyToken, verifyTechnician, async (req, res) => {
       });
     }
 
-    // Validate price
     const price = Number(basePrice);
 
     if (!Number.isFinite(price) || price <= 0) {
@@ -105,7 +103,6 @@ router.post("/", verifyToken, verifyTechnician, async (req, res) => {
       });
     }
 
-    // Validate service mode
     const allowedModes = ["home-visit", "shop-drop-off", "online"];
 
     if (!allowedModes.includes(serviceMode)) {
@@ -115,7 +112,6 @@ router.post("/", verifyToken, verifyTechnician, async (req, res) => {
       });
     }
 
-    // Validate images
     if (!Array.isArray(image) || !image.every((image) => typeof image === "string")) {
       return res.status(400).json({
         success: false,
@@ -283,7 +279,6 @@ router.put("/:id", verifyToken, verifyTechnician, async (req, res) => {
       });
     }
 
-    // Update only the owner's service
     const result = await db.
       collection('services')
       .updateOne(

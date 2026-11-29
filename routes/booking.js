@@ -155,7 +155,6 @@ router.delete("/:id", verifyToken, verifyCustomer, async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Validate MongoDB ObjectId
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
@@ -163,7 +162,6 @@ router.delete("/:id", verifyToken, verifyCustomer, async (req, res) => {
       });
     }
 
-    // Find and delete booking
     const result = await db
       .collection("bookings")
       .deleteOne({

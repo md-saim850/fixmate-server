@@ -51,7 +51,6 @@ router.post("/webhook",express.raw({ type: "application/json" }),async (req, res
         const paymentsCollection = db.collection("payments");
         const bookingsCollection = db.collection("bookings");
 
-        // Save payment (avoid duplicate records)
         await paymentsCollection.updateOne(
           { stripeSessionId: session.id },
           {
@@ -74,7 +73,6 @@ router.post("/webhook",express.raw({ type: "application/json" }),async (req, res
           { upsert: true }
         );
 
-        // Update booking
         const bookingResult = await bookingsCollection.updateOne(
           {
             _id: new ObjectId(bookingId),
@@ -115,7 +113,6 @@ router.get("/verify-session", async (req, res) => {
       });
     }
 
-    // Retrieve session from Stripe
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
     if (!session) {
@@ -127,7 +124,6 @@ router.get("/verify-session", async (req, res) => {
 
     const paid = session.payment_status === "paid";
 
-    // Only report paid when Stripe confirms payment.
     if (!paid) {
       return res.status(200).json({
         success: true,
@@ -167,7 +163,6 @@ router.get("/verify-session", async (req, res) => {
       },
       {
         $set: {
-          // Payment information
           bookingId: booking._id,
           userId: new ObjectId(userId),
 
@@ -181,7 +176,6 @@ router.get("/verify-session", async (req, res) => {
           customerEmail: session.customer_details?.email,
           customerName: session.customer_details?.name,
 
-          // Booking information
           booking: {
             id: booking._id,
             serviceId: booking.serviceId,
@@ -202,13 +196,8 @@ router.get("/verify-session", async (req, res) => {
             _id:service.id,
             title:service.title,
           },
-
-          // Customer information
           customer: booking.customer,
-
-          // Technician information
           technician: booking.technician,
-
           updatedAt: new Date(),
         },
 
@@ -221,7 +210,6 @@ router.get("/verify-session", async (req, res) => {
       }
     );
 
-    // 3. Update booking payment status
     await db.collection("bookings").updateOne(
       {
         _id: new ObjectId(bookingId),
