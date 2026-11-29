@@ -143,7 +143,7 @@ router.get('/transactions',verifyToken, verifyAdmin, async (req, res) => {
     const transactions = await paymentsCollection
       .find({})
       .sort({ createdAt: -1 })
-      .toArray();
+      .toArray() ?? 0;
 
     const revenueResult = await paymentsCollection
       .aggregate([

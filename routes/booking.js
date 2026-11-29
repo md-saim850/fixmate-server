@@ -17,7 +17,7 @@ router.get("/my", verifyToken, verifyCustomer, async (req, res) => {
     .collection("bookings")
     .find({ "customer.id": req.user.id })
     .sort({ createdAt: -1 })
-    .toArray();
+    .toArray() ?? 0;
   res.json({ bookings });
 });
 

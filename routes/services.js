@@ -44,7 +44,7 @@ router.get("/", async (req, res) => {
     .find(filter)
     .sort(sortOption)
     .limit(Math.min(Math.max(Number(limit) || 60, 1), 100))
-    .toArray();
+    .toArray() ?? 0;
 
   res.json({ services });
 });
@@ -57,7 +57,7 @@ router.get("/my-services", verifyToken, verifyTechnician, async (req, res) => {
         "technician.id": req.user.id,
       })
       .sort({ createdAt: -1 })
-      .toArray();
+      .toArray() ?? 0;
 
     res.status(200).json({
       success: true,

@@ -255,7 +255,7 @@ router.get("/customer", verifyToken, verifyCustomer, async (req, res) => {
         userId: new ObjectId(userId),
       })
       .sort({ createdAt: -1 })
-      .toArray();
+      .toArray() ?? 0;
 
     return res.status(200).json({
       success: true,

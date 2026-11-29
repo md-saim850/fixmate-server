@@ -37,17 +37,17 @@ router.get("/status", verifyToken, verifyTechnician, async (req, res) => {
 
     const totalServices = await servicesCollection.countDocuments({
       "technician.id": technicianId,
-    });
+    }) ?? 0;
 
     const approvalServices = await servicesCollection.countDocuments({
       "technician.id": technicianId,
       approvalStatus: "approved",
-    });
+    }) ?? 0;
 
     const pendingRequests = await servicesCollection.countDocuments({
       "technician.id": technicianId,
       approvalStatus: "pending",
-    });
+    }) ?? 0;
 
     res.status(200).json({
       totalServices,
