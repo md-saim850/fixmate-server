@@ -1,12 +1,9 @@
 import express from "express";
-import { MongoClient } from "mongodb";
 import { verifyCustomer, verifyToken } from "../middleware/auth.js";
 import 'dotenv/config'
+import { db } from "../lib/mongodb.js";
 
 const router = express.Router();
-
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db(process.env.DB_NAME);
 
 const bookingCollection = db.collection("bookings");
 

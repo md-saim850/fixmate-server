@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
+import { db } from "../lib/mongodb.js";
 
 import {
   verifyToken,
@@ -7,10 +8,6 @@ import {
 } from "../middleware/auth.js";
 
 const router = Router();
-
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db(process.env.DB_NAME);
-
 
 router.get("/status", verifyToken, verifyAdmin, async(req, res) => {
   try {

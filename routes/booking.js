@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
+import { db } from "../lib/mongodb.js";
 
 import {
   verifyToken,
@@ -8,9 +9,6 @@ import {
 
 const router = Router();
 const active = ["requested", "accepted", "in-progress"];
-
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db(process.env.DB_NAME);
 
 router.get("/my", verifyToken, verifyCustomer, async (req, res) => {
   const bookings = await db

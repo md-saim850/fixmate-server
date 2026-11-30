@@ -1,12 +1,9 @@
 import express from "express";
-import { MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
 import { verifyToken } from "../middleware/auth.js";
 import 'dotenv/config'
 
 const router = express.Router();
-
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db(process.env.DB_NAME);
 
 router.get("/profile", verifyToken, async (req, res) => {
   try {

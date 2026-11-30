@@ -1,5 +1,4 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { MongoClient } from "mongodb";
 import 'dotenv/config'
 import { ObjectId } from "mongodb";
 
@@ -35,8 +34,7 @@ async function verifyToken(req, res, next) {
       });
     }
 
-    const client = new MongoClient(process.env.MONGODB_URI);
-    const db = client.db(process.env.DB_NAME);
+    const db = db
       
     const user = await db.collection("user").findOne({
       _id: new ObjectId(userId),

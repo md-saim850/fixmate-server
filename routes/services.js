@@ -1,12 +1,9 @@
 import express from "express";
-import { MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
 import { verifyTechnician, verifyToken } from "../middleware/auth.js";
 import 'dotenv/config'
 
 const router = express.Router();
-
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db(process.env.DB_NAME);
 
 const allowedCategories = [
   "Smartphone",
@@ -118,9 +115,6 @@ router.post("/", verifyToken, verifyTechnician, async (req, res) => {
         message: "Image must be an array of strings",
       });
     }
-
-    const client = new MongoClient(process.env.MONGODB_URI);
-    const db = client.db(process.env.DB_NAME);
 
     const serviceData = {
       title: title.trim(),

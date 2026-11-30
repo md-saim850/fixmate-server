@@ -1,14 +1,12 @@
 import express from "express";
 import Stripe from "stripe";
-import { MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
 import { verifyCustomer, verifyToken } from "../middleware/auth.js";
+import { db } from "../lib/mongodb.js";
 
 const router = express.Router();
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db(process.env.DB_NAME);
 
 router.post("/webhook",express.raw({ type: "application/json" }),async (req, res) => {
     const signature = req.headers["stripe-signature"];
@@ -101,7 +99,6 @@ router.post("/webhook",express.raw({ type: "application/json" }),async (req, res
     }
   }
 );
-
 router.get("/verify-session", async (req, res) => {
   try {
     const { sessionId } = req.query;

@@ -11,6 +11,7 @@ import customerRoutes from "./routes/customer.js";
 import adminRoutes from "./routes/admin.js";
 import usersRoutes from "./routes/users.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import { db } from "./lib/mongodb.js";
 
 const app = express();
 
@@ -29,7 +30,7 @@ app.use(
 
 app.use(express.json());
 
-const client = new MongoClient(process.env.MONGODB_URI);
+const client = db;
 
 let connectionPromise;
 
