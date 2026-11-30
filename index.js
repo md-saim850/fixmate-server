@@ -1,8 +1,8 @@
 
 import express from "express";
-import { MongoClient } from "mongodb";
 import "dotenv/config";
 import cors from "cors";
+import { db } from "./lib/mongodb.js";
 
 import serviceRoutes from "./routes/services.js";
 import bookingsRoutes from "./routes/booking.js";
@@ -11,7 +11,6 @@ import customerRoutes from "./routes/customer.js";
 import adminRoutes from "./routes/admin.js";
 import usersRoutes from "./routes/users.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
-import { db } from "./lib/mongodb.js";
 
 const app = express();
 

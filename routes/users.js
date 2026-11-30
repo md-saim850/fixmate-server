@@ -2,6 +2,7 @@ import express from "express";
 import { ObjectId } from "mongodb";
 import { verifyToken } from "../middleware/auth.js";
 import 'dotenv/config'
+import { db } from "../lib/mongodb.js";
 
 const router = express.Router();
 
