@@ -12,6 +12,7 @@ import adminRoutes from "./routes/admin.js";
 import usersRoutes from "./routes/users.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 
+
 const app = express();
 
 const allowedOrigins = [

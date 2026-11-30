@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import 'dotenv/config'
 import { ObjectId } from "mongodb";
+import { db } from "../lib/mongodb.js";
 
 const AUTH_URL = process.env.BETTER_AUTH_URL;
 
@@ -33,8 +34,6 @@ async function verifyToken(req, res, next) {
         message: "Invalid user token",
       });
     }
-
-    const db = db
       
     const user = await db.collection("user").findOne({
       _id: new ObjectId(userId),
