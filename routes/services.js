@@ -198,7 +198,10 @@ router.patch("/:id/availability", verifyToken, verifyTechnician, async (req, res
     const result = await db
       .collection('services')
       .updateOne(
-        {_id: new ObjectId(id) },
+        {
+          _id: new ObjectId(id),
+          "technician.id": req.user.id,
+        },
         {
           $set: {
             isAvailable,

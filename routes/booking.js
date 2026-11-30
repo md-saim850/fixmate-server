@@ -22,19 +22,33 @@ router.get("/my", verifyToken, verifyCustomer, async (req, res) => {
 });
 
 router.post("/", verifyToken, verifyCustomer, async (req, res) => {
-
   try {
-    const { serviceId, address, serviceDate, problemDescription } = req.body;
+    const {
+      serviceId,
+      address,
+      serviceDate,
+      problemDescription,
+    } = req.body;
 
     if (!req.user) {
       return res.status(401).json({
+        success: false,
         message: "Please login to book a service.",
       });
-    };
+    }
 
-    if (!ObjectId.isValid(serviceId) || !address?.trim() || !serviceDate || String(problemDescription ?? "").trim().length < 20) {
+    if (
+      !ObjectId.isValid(serviceId) ||
+      typeof address !== "string" ||
+      !address.trim() ||
+      !serviceDate ||
+      typeof problemDescription !== "string" ||
+      problemDescription.trim().length < 20
+    ) {
       return res.status(400).json({
-        message: "Please complete all fields.",
+        success: false,
+        message:
+          "Please complete all fields. Problem description must be at least 20 characters.",
       });
     }
 
@@ -45,6 +59,7 @@ router.post("/", verifyToken, verifyCustomer, async (req, res) => {
       bookingDate < new Date(new Date().setHours(0, 0, 0, 0))
     ) {
       return res.status(400).json({
+        success: false,
         message: "Please select a valid future service date.",
       });
     }
@@ -57,45 +72,61 @@ router.post("/", verifyToken, verifyCustomer, async (req, res) => {
 
     if (!service) {
       return res.status(404).json({
+        success: false,
         message: "Service is unavailable.",
       });
     }
 
-    if (service.technicianEmail === req.user.email) {
+    if (service.technician?.email === req.user.email) {
       return res.status(403).json({
+        success: false,
         message: "You cannot request your own service.",
       });
     }
 
-    const active = ["requested", "approved"];
-
     const duplicate = await db.collection("bookings").findOne({
-      serviceId,
-      customerEmail: req.user.email,
-      status: { $in: active },
+      serviceId: serviceId,
+      "customer.email": req.user.email,
+      status: {
+        $in: active,
+      },
     });
 
     if (duplicate) {
       return res.status(409).json({
-        message: "You already have an active request for this service.",
+        success: false,
+        message: "You already have an active booking for this service.",
       });
     }
 
+    const activeBookingKey = `${req.user.id}_${serviceId}`;
+
     const booking = {
-      serviceId,
+      serviceId: new ObjectId(serviceId),
       serviceTitle: service.title,
       serviceImage: service.image ?? "",
       category: service.category,
       basePrice: service.basePrice,
+
       technician: service.technician,
-      customer: req.user,
+      customer: {
+        id: req.user.id,
+        name: req.user.name,
+        email: req.user.email,
+        phone: req.user.phone ?? "",
+      },
+
       address: address.trim(),
       serviceDate: bookingDate,
       problemDescription: problemDescription.trim(),
+
       status: "requested",
       finalAmount: service.basePrice,
       paymentStatus: "unpaid",
+
+      activeBookingKey,
       createdAt: new Date(),
+      updatedAt: new Date(),
     };
 
     const result = await db.collection("bookings").insertOne(booking);
@@ -105,11 +136,18 @@ router.post("/", verifyToken, verifyCustomer, async (req, res) => {
       message: "Booking request submitted successfully.",
       bookingId: result.insertedId,
     });
-
   } catch (error) {
     console.error("Booking creation error:", error);
 
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "You already have an active booking for this service.",
+      });
+    }
+
     return res.status(500).json({
+      success: false,
       message: "Internal server error.",
     });
   }
@@ -166,6 +204,7 @@ router.delete("/:id", verifyToken, verifyCustomer, async (req, res) => {
       .collection("bookings")
       .deleteOne({
         _id: new ObjectId(id),
+        "customer.id": req.user.id,
       });
 
     if (result.deletedCount === 0) {
